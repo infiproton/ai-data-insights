@@ -18,6 +18,7 @@ public class InsightService {
 
     private final QuestionAnalysisService questionAnalysisService;
     private final JdbcTemplate jdbcTemplate;
+    private final DataInterpretationService dataInterpretationService;
 
     public InsightResponse process(InsightRequest request) {
 
@@ -31,7 +32,7 @@ public class InsightService {
             log.info(row.toString());
         }
 
-        return new InsightResponse("to be implemented");
+        return dataInterpretationService.interpret(rows);
     }
 
 }

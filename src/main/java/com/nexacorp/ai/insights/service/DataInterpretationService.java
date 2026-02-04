@@ -1,0 +1,27 @@
+package com.nexacorp.ai.insights.service;
+
+import com.nexacorp.ai.insights.dto.InsightResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
+
+@Service
+@RequiredArgsConstructor
+class DataInterpretationService {
+
+    private final ChatClient chatClient;
+    private final PromptLoader promptLoader;
+
+    public InsightResponse interpret(List<Map<String, Object>> rows) {
+        String promptTemplate = promptLoader.loadInsightsPrompt();
+        String finalPrompt = promptTemplate.replace("${data}", rows.toString());
+
+        return chatClient.prompt()
+                .user(finalPrompt)
+                .call()
+                .entity(InsightResponse.class);
+    }
+}

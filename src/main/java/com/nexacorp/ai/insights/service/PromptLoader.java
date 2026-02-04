@@ -10,6 +10,16 @@ import java.nio.file.Files;
 public class PromptLoader {
 
     private static final String SQL_PROMPT_PATH = "prompts/sql-prompt.st";
+    private static final String INSIGHTS_PROMPT_PATH = "prompts/insights-prompt.st";
+
+    public String loadInsightsPrompt() {
+        try {
+            ClassPathResource resource = new ClassPathResource(INSIGHTS_PROMPT_PATH);
+            return Files.readString(resource.getFile().toPath());
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load insights prompt", e);
+        }
+    }
 
     public String loadSqlPrompt() {
         try {
