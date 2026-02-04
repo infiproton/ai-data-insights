@@ -5,7 +5,11 @@ import com.nexacorp.ai.insights.dto.InsightResponse;
 import com.nexacorp.ai.insights.dto.QuestionAnalysisResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -13,12 +17,19 @@ import org.springframework.stereotype.Service;
 public class InsightService {
 
     private final QuestionAnalysisService questionAnalysisService;
+    private final JdbcTemplate jdbcTemplate;
 
     public InsightResponse process(InsightRequest request) {
 
         QuestionAnalysisResponse analysisResponse = questionAnalysisService.analyzeQuestion(request.getQuestion());
 
         log.info("Generated SQL: \n{}", analysisResponse.getSql());
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(analysisResponse.getSql());
+
+        for (Map<String, Object> row : rows) {
+            log.info(row.toString());
+        }
 
         return new InsightResponse("to be implemented");
     }
