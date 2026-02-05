@@ -10,4 +10,6 @@ import java.util.List;
 public class InsightResponse {
     private String summary;
     private List<String> findings;
+    private List<String> recommendations;
+
 }
