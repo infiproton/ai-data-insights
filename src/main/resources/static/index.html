@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Data Insights Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f7f8fa; }
+        h1 { margin-bottom: 18px; font-size: 2.2em; letter-spacing: 1px; }
+
+        .controls {
+            margin-bottom: 24px;
+        }
+
+        input {
+            width: 45%;
+            padding: 10px 14px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            margin-right: 10px;
+            background: #fff;
+            transition: border 0.2s;
+        }
+        input:focus {
+            border: 1.5px solid #4a90e2;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            background: #4a90e2;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(74,144,226,0.08);
+        }
+        button:hover {
+            background: #357abd;
+        }
+
+        .content {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+            padding: 32px 32px 24px 32px;
+        }
+
+        .text-section {
+            flex: 1.15;
+            max-width: 56%;
+        }
+
+        .chart-section {
+            flex: 0.85;
+            max-width: 42%;
+            background: #f4f6fa;
+            border-radius: 10px;
+            padding: 18px 18px 10px 18px;
+            box-shadow: 0 2px 8px rgba(74,144,226,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #b5c9e2;
+        }
+
+        ul { margin-top: 10px; margin-bottom: 18px; padding-left: 20px; }
+        li { margin-bottom: 6px; }
+
+        #loading {
+            font-weight: bold;
+            margin-top: 10px;
+            color: #4a90e2;
+        }
+
+        canvas {
+            max-width: 100%;
+            max-height: 360px;
+        }
+
+        h3 {
+            margin-top: 22px;
+            margin-bottom: 8px;
+            font-size: 1.18em;
+            color: #357abd;
+            letter-spacing: 0.5px;
+        }
+        #summary h3 { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+<h1>AI Data Insights</h1>
+
+<div class="controls">
+    <input id="question" type="text" placeholder="Ask a question about your data..." />
+    <button onclick="fetchInsight()">Analyze</button>
+    <div id="loading"></div>
+</div>
+
+<div class="content">
+    <div class="text-section">
+        <div id="summary"></div>
+
+        <div id="findings">
+            <h3>Key Findings</h3>
+            <ul id="findingsList"></ul>
+        </div>
+
+        <div id="recommendations">
+            <h3>Recommendations</h3>
+            <ul id="recommendationsList"></ul>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <canvas id="chartCanvas"></canvas>
+    </div>
+</div>
+
+<script>
+    let chartInstance = null;
+
+    async function fetchInsight() {
+        clearUI();
+        showLoading(true);
+
+        const question = document.getElementById("question").value;
+
+        try {
+            const response = await fetch(`http://localhost:8080/api/ai/insight`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ question })
+            });
+            const data = await response.json();
+            console.log(data);
+
+            renderSummary(data.summary);
+            renderList("findingsList", data.findings);
+            if(data.recommendations) renderList("recommendationsList", data.recommendations);
+            if(data.chart) renderChart(data.chart);
+        } catch (e) {
+            console.log(e);
+            document.getElementById("summary").innerHTML = "<p style='color:red;'>Error loading data</p>";
+        }
+
+        showLoading(false);
+    }
+
+    function clearUI() {
+        document.getElementById("summary").innerHTML = "";
+        document.getElementById("findingsList").innerHTML = "";
+        document.getElementById("recommendationsList").innerHTML = "";
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+    }
+
+    function showLoading(isLoading) {
+        document.getElementById("loading").innerText = isLoading ? "Loading analysis..." : "";
+    }
+
+    function renderSummary(summary) {
+        document.getElementById("summary").innerHTML = `<h3>Summary</h3><p>${summary}</p>`;
+    }
+
+    function renderList(elementId, items) {
+        const ul = document.getElementById(elementId);
+        items.forEach(item => {
+            const li = document.createElement("li");
+            li.textContent = item;
+            ul.appendChild(li);
+        });
+    }
+
+    function renderChart(chart) {
+        const ctx = document.getElementById('chartCanvas').getContext('2d');
+
+        const labels = chart.data.map(item => item[chart.xAxisField]);
+        const values = chart.data.map(item => item[chart.yAxisField]);
+
+        chartInstance = new Chart(ctx, {
+            type: chart.type.toLowerCase(),
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: chart.title,
+                    data: values
+                }]
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
