@@ -7,4 +7,5 @@ import lombok.Data;
 @AllArgsConstructor
 public class QuestionAnalysisResponse {
     private String sql;
+    private String analysisPattern;
 }

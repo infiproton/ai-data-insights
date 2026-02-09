@@ -25,6 +25,7 @@ public class InsightService {
         QuestionAnalysisResponse analysisResponse = questionAnalysisService.analyzeQuestion(request.getQuestion());
 
         log.info("Generated SQL: \n{}", analysisResponse.getSql());
+        log.info("Detected pattern: {}", analysisResponse.getAnalysisPattern());
 
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(analysisResponse.getSql());
 
