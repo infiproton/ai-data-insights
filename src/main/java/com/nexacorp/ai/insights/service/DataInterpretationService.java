@@ -15,9 +15,10 @@ class DataInterpretationService {
     private final ChatClient chatClient;
     private final PromptLoader promptLoader;
 
-    public InsightResponse interpret(List<Map<String, Object>> rows) {
+    public InsightResponse interpret(String analysisPattern, List<Map<String, Object>> rows) {
         String promptTemplate = promptLoader.loadInsightsPrompt();
-        String finalPrompt = promptTemplate.replace("${data}", rows.toString());
+        String finalPrompt = promptTemplate.replace("${data}", rows.toString())
+                .replace("${pattern}", analysisPattern);
 
         return chatClient.prompt()
                 .user(finalPrompt)

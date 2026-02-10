@@ -33,7 +33,7 @@ public class InsightService {
             log.info(row.toString());
         }
 
-        return dataInterpretationService.interpret(rows);
+        return dataInterpretationService.interpret(analysisResponse.getAnalysisPattern(), rows);
     }
 
 }
