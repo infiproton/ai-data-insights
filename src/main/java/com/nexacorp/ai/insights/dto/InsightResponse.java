@@ -12,4 +12,5 @@ public class InsightResponse {
     private List<String> findings;
     private List<String> recommendations;
 
+    private Chart chart;
 }
