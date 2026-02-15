@@ -12,18 +12,7 @@ You must strictly follow the schema and relationships.
 SCHEMA
 ------------------------------------------------------------
 
-- users (user_id, first_name, last_name, email, signup_date, region, plan_type, referral_source, last_active_date)
-- orders (order_id, user_id, amount, category, region, order_date, refund_flag)
-- tickets (ticket_id, user_id, category, created_date, app_version, resolved_days)
-- transactions (txn_id, order_id, payment_method, status, txn_date)
-
-------------------------------------------------------------
-RELATIONSHIPS
-------------------------------------------------------------
-
-- orders.user_id → users.user_id
-- tickets.user_id → users.user_id
-- transactions.order_id → orders.order_id
+${schema}
 
 ------------------------------------------------------------
 SQL RULES (VERY IMPORTANT)
