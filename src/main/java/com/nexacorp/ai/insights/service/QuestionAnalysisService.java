@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 public class QuestionAnalysisService {
     private final PromptLoader promptLoader;
     private final ChatClient chatClient;
-    private final DatabaseSchemaReader schemaReader;
+    private final CachedSchemaReader schemaReader;
 
     public QuestionAnalysisResponse analyzeQuestion(String question) {
 

@@ -16,6 +16,8 @@ public class DatabaseSchemaReader {
     private final JdbcTemplate jdbcTemplate;
 
     public DatabaseSchema getSchema() {
+        System.out.println("Reading schema from database...");
+
         Map<String, List<String>> tables = getTablesWithColumns();
         Map<String, String> relations = getRelationships();
         return new DatabaseSchema(tables, relations);
