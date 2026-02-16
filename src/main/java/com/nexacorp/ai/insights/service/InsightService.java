@@ -3,6 +3,9 @@ package com.nexacorp.ai.insights.service;
 import com.nexacorp.ai.insights.dto.InsightRequest;
 import com.nexacorp.ai.insights.dto.InsightResponse;
 import com.nexacorp.ai.insights.dto.QuestionAnalysisResponse;
+import com.nexacorp.ai.insights.validation.ParsedSql;
+import com.nexacorp.ai.insights.validation.SqlParsingService;
+import com.nexacorp.ai.insights.validation.SqlValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,14 +23,25 @@ public class InsightService {
     private final JdbcTemplate jdbcTemplate;
     private final DataInterpretationService dataInterpretationService;
 
+    private final CachedSchemaReader schemaReader;
+    private final SqlParsingService parsingService;
+    private final SqlValidator sqlValidator;
+
     public InsightResponse process(InsightRequest request) {
 
         QuestionAnalysisResponse analysisResponse = questionAnalysisService.analyzeQuestion(request.getQuestion());
 
-        log.info("Generated SQL: \n{}", analysisResponse.getSql());
+        String sql = analysisResponse.getSql();
+
+        log.info("Generated SQL: \n{}", sql);
         log.info("Detected pattern: {}", analysisResponse.getAnalysisPattern());
 
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList(analysisResponse.getSql());
+        ParsedSql parsedSql = parsingService.parse(sql);
+        sqlValidator.validateTables(parsedSql, schemaReader.getSchema());
+        sqlValidator.validateColumns(parsedSql, schemaReader.getSchema());
+        sqlValidator.validateSafety(parsedSql);
+
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(sql);
 
         for (Map<String, Object> row : rows) {
             log.info(row.toString());
