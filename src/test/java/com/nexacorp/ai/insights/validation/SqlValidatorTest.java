@@ -20,6 +20,36 @@ public class SqlValidatorTest {
     private CachedSchemaReader schemaReader;
 
     @Test
+    void validJoinColumnsShouldPass() {
+        String sql = """
+            SELECT u.region, SUM(o.amount)
+            FROM users u
+            JOIN orders o ON u.user_id = o.user_id
+            GROUP BY u.region
+        """;
+        ParsedSql parsed = parsingService.parse(sql);
+        // Should NOT throw
+        sqlValidator.validateTables(parsed, schemaReader.getSchema());
+        sqlValidator.validateColumns(parsed, schemaReader.getSchema());
+    }
+
+    @Test
+    void invalidColumnShouldFail() {
+        String sql = """
+            SELECT u.region, SUM(o.non_existing_column)
+            FROM users u
+            JOIN orders o ON u.user_id = o.user_id
+            GROUP BY u.region
+        """;
+        ParsedSql parsed = parsingService.parse(sql);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            sqlValidator.validateTables(parsed, schemaReader.getSchema());
+            sqlValidator.validateColumns(parsed, schemaReader.getSchema());
+        });
+    }
+
+    @Test
     void validTableShouldPass() {
         String sql = """
             SELECT region, SUM(amount)
