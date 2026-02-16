@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 public class SqlValidatorTest {
@@ -18,6 +19,64 @@ public class SqlValidatorTest {
 
     @Autowired
     private CachedSchemaReader schemaReader;
+
+    @Test
+    void validSelectShouldPass() {
+        String sql = """
+            SELECT region, SUM(amount)
+            FROM orders
+            GROUP BY region
+        """;
+        ParsedSql parsed = parsingService.parse(sql);
+        // Should NOT throw
+        sqlValidator.validateSafety(parsed);
+    }
+
+    @Test
+    void nonSelectStatementShouldFail() {
+        String sql = """
+            DELETE FROM orders
+        """;
+        ParsedSql parsed = parsingService.parse(sql);
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sqlValidator.validateSafety(parsed)
+        );
+        assertTrue(ex.getMessage().contains("Only SELECT"));
+    }
+
+    @Test
+    void selectStarShouldFail() {
+        String sql = """
+            SELECT *
+            FROM orders
+        """;
+        ParsedSql parsed = parsingService.parse(sql);
+
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sqlValidator.validateSafety(parsed)
+        );
+
+        assertTrue(ex.getMessage().contains("SELECT *"));
+    }
+
+    @Test
+    void limitClauseShouldFail() {
+        String sql = """
+            SELECT region, SUM(amount)
+            FROM orders
+            GROUP BY region
+            LIMIT 5
+        """;
+        ParsedSql parsed = parsingService.parse(sql);
+        IllegalArgumentException ex = assertThrows(
+                IllegalArgumentException.class,
+                () -> sqlValidator.validateSafety(parsed)
+        );
+        assertTrue(ex.getMessage().contains("LIMIT"));
+
+    }
 
     @Test
     void validJoinColumnsShouldPass() {

@@ -11,4 +11,5 @@ public class ParsedSql {
     private final String statementType;
     private final Set<String> tables;
     private final Set<String> columns;
+    private final Boolean hasLimit;
 }

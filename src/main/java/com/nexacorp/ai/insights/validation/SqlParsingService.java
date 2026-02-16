@@ -29,7 +29,14 @@ public class SqlParsingService {
             Set<String> tables = extractTables(statement);
             Set<String> columns = extractColumns(statement);
 
-            return new ParsedSql(statementType, tables, columns);
+            boolean hasLimit = false;
+            if (statement instanceof Select select) {
+                if (select.getSelectBody() instanceof PlainSelect plainSelect) {
+                    hasLimit = plainSelect.getLimit() != null;
+                }
+            }
+
+            return new ParsedSql(statementType, tables, columns, hasLimit);
 
         } catch (JSQLParserException e) {
             throw new IllegalArgumentException("Invalid SQL: " + sql, e);

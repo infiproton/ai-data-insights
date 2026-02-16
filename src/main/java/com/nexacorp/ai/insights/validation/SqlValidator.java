@@ -11,6 +11,26 @@ import java.util.Set;
 @Service
 public class SqlValidator {
 
+    public void validateSafety(ParsedSql parsedSql) {
+
+        // Rule 1: Only SELECT allowed
+        if (!"PLAINSELECT".equals(parsedSql.getStatementType())) {
+            throw new IllegalArgumentException("Only SELECT statements are allowed.");
+        }
+
+        // Rule 2: Must explicitly project columns
+        if (parsedSql.getColumns().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Query must explicitly select columns. SELECT * is not allowed."
+            );
+        }
+
+        // Rule 3: No LIMIT
+        if (parsedSql.getHasLimit()) {
+            throw new IllegalArgumentException("LIMIT clause is not allowed.");
+        }
+    }
+
     public void validateColumns(ParsedSql parsedSql, DatabaseSchema schema) {
         Set<String> referencedTables = parsedSql.getTables();
         Map<String, List<String>> schemaTables = schema.getTablesWithColumns();
