@@ -33,6 +33,8 @@ public class InsightService {
 
         String sql = analysisResponse.getSql();
 
+        log.info("isAnalytical received from LLM: {}", analysisResponse.getIsAnalytical());
+
         log.info("Generated SQL: \n{}", sql);
         log.info("Detected pattern: {}", analysisResponse.getAnalysisPattern());
 
