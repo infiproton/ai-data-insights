@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -34,6 +35,13 @@ public class InsightService {
         String sql = analysisResponse.getSql();
 
         log.info("isAnalytical received from LLM: {}", analysisResponse.getIsAnalytical());
+        if (!analysisResponse.getIsAnalytical()) {
+            return new InsightResponse(
+                    "This question is too vague to analyze. " +
+                            "Please ask a specific analytical business question.",
+                    Collections.emptyList(), Collections.emptyList(), null
+            );
+        }
 
         log.info("Generated SQL: \n{}", sql);
         log.info("Detected pattern: {}", analysisResponse.getAnalysisPattern());
