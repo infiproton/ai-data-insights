@@ -5,6 +5,7 @@ import com.nexacorp.ai.insights.dto.QuestionAnalysisResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,6 +27,9 @@ public class QuestionAnalysisService {
 
         log.info("Final Prompt:\n{}", finalPrompt);
 
-        return chatClient.prompt().user(finalPrompt).call().entity(QuestionAnalysisResponse.class);
+        return chatClient.prompt().user(finalPrompt)
+                .options(ChatOptions.builder().temperature(0.0).build())
+                .call()
+                .entity(QuestionAnalysisResponse.class);
     }
 }

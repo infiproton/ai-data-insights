@@ -3,6 +3,7 @@ package com.nexacorp.ai.insights.service;
 import com.nexacorp.ai.insights.dto.InsightResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,6 +23,7 @@ class DataInterpretationService {
 
         return chatClient.prompt()
                 .user(finalPrompt)
+                .options(ChatOptions.builder().temperature(0.0).build())
                 .call()
                 .entity(InsightResponse.class);
     }
